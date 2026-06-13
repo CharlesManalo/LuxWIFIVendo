@@ -1,0 +1,39 @@
+# Web Framework & Server
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+
+# WebSocket support
+websockets==12.0
+
+# Database
+sqlite3-python
+
+# Security & Auth
+bcrypt==4.1.2
+PyJWT==2.8.0
+python-jose[cryptography]==3.3.0
+
+# HTTP Client
+httpx==0.26.0
+requests==2.31.0
+
+# GPIO - Orange Pi / Raspberry Pi
+# Note: Install OrangePi.GPIO manually if needed
+# OrangePi.GPIO
+# RPi.GPIO
+
+# Async support
+asyncio-mqtt==0.16.1
+aiofiles==23.2.1
+
+# Scheduling & Background Tasks
+APScheduler==3.10.4
+
+# Utilities
+pydantic==2.5.3
+pydantic-settings==2.1.0
+python-dateutil==2.8.2
+
+# Optional: SQLCipher for encrypted SQLite
+# pysqlcipher3

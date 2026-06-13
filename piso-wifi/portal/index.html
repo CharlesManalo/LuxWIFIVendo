@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <title>Piso Wi-Fi Login</title>
+    <style>
+        /* ─── CSS Reset & Base ─────────────────────────────────────── */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --accent-glow: rgba(16, 185, 129, 0.3);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.1);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.1);
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --border: #475569;
+            --input-bg: #1e293b;
+            --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        html {
+            font-size: 16px;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 1rem;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ─── Scrollbar ────────────────────────────────────────────── */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-card);
+            border-radius: 3px;
+        }
+
+        /* ─── Container ────────────────────────────────────────────── */
+        .container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 0.5rem;
+        }
+
+        /* ─── Header ───────────────────────────────────────────────── */
+        .header {
+            text-align: center;
+            padding: 1.5rem 0 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-shadow: 0 0 20px var(--accent-glow);
+            letter-spacing: -0.02em;
+        }
+
+        .header .subtitle {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .wifi-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        /* ─── Status Banner ────────────────────────────────────────── */
+        .status-banner {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .status-banner.active {
+            display: block;
+        }
+
+        .status-banner.success {
+            background: var(--success-bg);
+            border-color: var(--success);
+        }
+
+        .status-banner.error {
+            background: var(--danger-bg);
+            border-color: var(--danger);
+        }
+
+        .status-banner.warning {
+            background: var(--warning-bg);
+            border-color: var(--warning);
+        }
+
+        .status-text {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        /* ─── Credit Display ───────────────────────────────────────── */
+        .credit-display {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: none;
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        .credit-display.active {
+            display: block;
+        }
+
+        .credit-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .credit-time {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+            font-family: 'Courier New', monospace;
+        }
+
+        .credit-pulses {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* ─── Divider ──────────────────────────────────────────────── */
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.25rem 0;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .divider span {
+            padding: 0 1rem;
+        }
+
+        /* ─── Card ─────────────────────────────────────────────────── */
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        /* ─── Form Elements ────────────────────────────────────────── */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.375rem;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            -webkit-appearance: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .form-input::placeholder {
+            color: #64748b;
+        }
+
+        .form-input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* ─── Button ───────────────────────────────────────────────── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 0.875rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            color: #fff;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-spinner {
+            display: none;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 0.5rem;
+        }
+
+        .btn.loading .btn-spinner {
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ─── Rates Table ──────────────────────────────────────────── */
+        .rates-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.75rem;
+        }
+
+        .rates-table th,
+        .rates-table td {
+            padding: 0.625rem 0.75rem;
+            text-align: left;
+            font-size: 0.875rem;
+        }
+
+        .rates-table th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .rates-table td {
+            border-bottom: 1px solid rgba(71, 85, 105, 0.5);
+        }
+
+        .rates-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .rate-amount {
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        /* ─── Coin Status ──────────────────────────────────────────── */
+        .coin-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-primary);
+            border-radius: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .status-dot.offline {
+            background: var(--danger);
+            box-shadow: 0 0 8px var(--danger);
+        }
+
+        /* ─── Maintenance Mode ─────────────────────────────────────── */
+        .maintenance {
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        .maintenance-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .maintenance h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .maintenance p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* ─── Footer ───────────────────────────────────────────────── */
+        .footer {
+            text-align: center;
+            padding: 1.5rem 0;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* ─── Help Modal ───────────────────────────────────────────── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            max-width: 400px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .modal-body h3 {
+            color: var(--text-primary);
+            font-size: 0.9375rem;
+            margin: 1rem 0 0.5rem;
+        }
+
+        .modal-body p {
+            margin-bottom: 0.75rem;
+        }
+
+        /* ─── Utility Classes ──────────────────────────────────────── */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+
+        /* ─── Pulse Animation for Credit ───────────────────────────── */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px var(--accent-glow); }
+            50% { box-shadow: 0 0 40px var(--accent-glow); }
+        }
+
+        .credit-display.has-credit {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        /* ─── Responsive ───────────────────────────────────────────── */
+        @media (max-width: 360px) {
+            .container {
+                padding: 0.25rem;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .credit-time {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 1rem;
+            }
+        }
+
+        @media (min-width: 768px) {
+            body {
+                justify-content: center;
+                padding: 2rem;
+            }
+            
+            .header {
+                padding: 2rem 0 1.5rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        /* ─── Reduced Motion ───────────────────────────────────────── */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ─── Accessibility Focus ──────────────────────────────────── */
+        *:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        /* ─── Loading Skeleton ─────────────────────────────────────── */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-card) 25%, var(--border) 50%, var(--bg-card) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <span class="wifi-icon" aria-hidden="true">📶</span>
+            <h1>PISO WI-FI</h1>
+            <p class="subtitle">Fast & Affordable Internet Access</p>
+        </header>
+
+        <!-- Status Banner -->
+        <div id="statusBanner" class="status-banner" role="alert" aria-live="polite">
+            <span id="statusText" class="status-text"></span>
+        </div>
+
+        <!-- Credit Display -->
+        <div id="creditDisplay" class="credit-display">
+            <div class="credit-label">Current Credit</div>
+            <div id="creditTime" class="credit-time">00:00:00</div>
+            <div id="creditPulses" class="credit-pulses">0 pulses detected</div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState">
+            <div class="card">
+                <div class="skeleton" style="height: 24px; width: 60%; margin-bottom: 1rem;"></div>
+                <div class="skeleton" style="height: 48px; margin-bottom: 0.75rem;"></div>
+                <div class="skeleton" style="height: 48px;"></div>
+            </div>
+        </div>
+
+        <!-- Coin Section -->
+        <section id="coinSection" class="hidden">
+            <div class="card">
+                <h2 class="card-title">💰 Insert Coins</h2>
+                <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                    Insert coins into the coin slot to add internet time.
+                </p>
+                
+                <table class="rates-table" aria-label="Coin conversion rates">
+                    <thead>
+                        <tr>
+                            <th>Amount</th>
+                            <th>Duration</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ratesTableBody">
+                        <!-- Rates loaded dynamically -->
+                    </tbody>
+                </table>
+
+                <div class="coin-status">
+                    <span id="coinStatusDot" class="status-dot"></span>
+                    <span id="coinStatusText">Coin slot ready</span>
+                </div>
+
+                <button id="activateCoinBtn" class="btn mt-2 hidden" onclick="activateCoinSession()">
+                    Activate Internet Access
+                    <span class="btn-spinner"></span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Divider -->
+        <div id="sectionDivider" class="divider hidden"><span>OR</span></div>
+
+        <!-- Voucher Section -->
+        <section id="voucherSection" class="hidden">
+            <div class="card">
+                <h2 class="card-title">🎫 Enter Voucher Code</h2>
+                <form id="voucherForm" onsubmit="submitVoucher(event)">
+                    <div class="form-group">
+                        <label for="voucherCode" class="form-label">Voucher Code</label>
+                        <input 
+                            type="text" 
+                            id="voucherCode" 
+                            class="form-input" 
+                            placeholder="e.g., BATCH-20250101-ABC123"
+                            autocomplete="off"
+                            autocapitalize="characters"
+                            maxlength="50"
+                            required
+                            aria-describedby="voucherHelp"
+                        >
+                        <small id="voucherHelp" class="form-label" style="margin-top: 0.375rem; display: block;">
+                            Enter the code from your voucher receipt
+                        </small>
+                    </div>
+                    <button type="submit" id="voucherSubmitBtn" class="btn">
+                        Submit Voucher
+                        <span class="btn-spinner"></span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Maintenance Mode -->
+        <section id="maintenanceSection" class="hidden">
+            <div class="card maintenance">
+                <div class="maintenance-icon" aria-hidden="true">🔧</div>
+                <h2>System Maintenance</h2>
+                <p>Sorry, the payment system is currently under maintenance.</p>
+                <p style="margin-top: 0.75rem;">Please contact an administrator or try again later.</p>
+                <button class="btn btn-secondary mt-2" onclick="location.reload()" style="margin-top: 1rem;">
+                    Retry
+                </button>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <button class="btn btn-secondary" style="width: auto; padding: 0.5rem 1rem; font-size: 0.875rem; margin-bottom: 1rem;" onclick="showHelp()">
+                Need Help?
+            </button>
+            <p>&copy; 2025 Piso Wi-Fi. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="helpModal" class="modal-overlay" onclick="closeHelpOnOverlay(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 class="modal-title">How to Connect</h2>
+                <button class="modal-close" onclick="closeHelp()" aria-label="Close help">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3>Using Vouchers</h3>
+                <p>
+                    1. Purchase a voucher from the attendant<br>
+                    2. Enter the voucher code in the field above<br>
+                    3. Click "Submit Voucher"<br>
+                    4. You'll be redirected to the internet
+                </p>
+                
+                <h3>Using Coins</h3>
+                <p>
+                    1. Insert coins into the coin slot<br>
+                    2. Watch your credit accumulate in real-time<br>
+                    3. Click "Activate Internet Access" when ready<br>
+                    4. You'll be redirected to the internet
+                </p>
+                
+                <h3>Rates</h3>
+                <p>
+                    Rates are displayed in the table above. More coins = more time!
+                </p>
+                
+                <h3>Need Assistance?</h3>
+                <p>
+                    Ask the attendant or contact support if you're having trouble connecting.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ─── Configuration ──────────────────────────────────────────
+        const CONFIG = {
+            apiBase: '',  // Same origin
+            wsEndpoint: `ws://${window.location.host}/ws`,
+            pulseTimeout: 5000,
+            checkInterval: 5000
+        };
+
+        // ─── State ──────────────────────────────────────────────────
+        let state = {
+            deviceStatus: null,
+            pulseCount: 0,
+            wsConnected: false,
+            sessionActive: false,
+            macAddress: null,
+            clientIp: null
+        };
+
+        // ─── DOM Elements ───────────────────────────────────────────
+        const elements = {
+            loadingState: document.getElementById('loadingState'),
+            coinSection: document.getElementById('coinSection'),
+            voucherSection: document.getElementById('voucherSection'),
+            maintenanceSection: document.getElementById('maintenanceSection'),
+            sectionDivider: document.getElementById('sectionDivider'),
+            statusBanner: document.getElementById('statusBanner'),
+            statusText: document.getElementById('statusText'),
+            creditDisplay: document.getElementById('creditDisplay'),
+            creditTime: document.getElementById('creditTime'),
+            creditPulses: document.getElementById('creditPulses'),
+            ratesTableBody: document.getElementById('ratesTableBody'),
+            coinStatusDot: document.getElementById('coinStatusDot'),
+            coinStatusText: document.getElementById('coinStatusText'),
+            activateCoinBtn: document.getElementById('activateCoinBtn'),
+            voucherCode: document.getElementById('voucherCode'),
+            voucherSubmitBtn: document.getElementById('voucherSubmitBtn'),
+            helpModal: document.getElementById('helpModal')
+        };
+
+        // ─── Initialization ─────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', init);
+
+        async function init() {
+            try {
+                // Extract MAC and IP from URL parameters (provided by openNDS)
+                const params = new URLSearchParams(window.location.search);
+                state.macAddress = params.get('mac') || params.get('clientmac') || '00:00:00:00:00:00';
+                state.clientIp = params.get('ip') || params.get('clientip') || '';
+
+                // Load device status
+                await loadDeviceStatus();
+
+                // Hide loading
+                elements.loadingState.classList.add('hidden');
+
+                // Show appropriate sections based on device control
+                renderPortal();
+
+                // Initialize WebSocket
+                initWebSocket();
+
+                // Check existing session
+                await checkExistingSession();
+
+            } catch (error) {
+                console.error('Initialization error:', error);
+                showStatus('Failed to load portal. Please refresh.', 'error');
+                elements.loadingState.classList.add('hidden');
+                elements.maintenanceSection.classList.remove('hidden');
+            }
+        }
+
+        // ─── Device Status ──────────────────────────────────────────
+        async function loadDeviceStatus() {
+            try {
+                const response = await fetch('/api/device_status');
+                if (!response.ok) throw new Error('Failed to load status');
+                
+                state.deviceStatus = await response.json();
+            } catch (error) {
+                console.error('Error loading device status:', error);
+                // Default to maintenance mode on error
+                state.deviceStatus = {
+                    coin_enabled: false,
+                    voucher_enabled: false,
+                    coinslot_status: 'disabled',
+                    coin_rates: []
+                };
+            }
+        }
+
+        // ─── Render Portal ──────────────────────────────────────────
+        function renderPortal() {
+            const ds = state.deviceStatus;
+            
+            if (!ds) {
+                elements.maintenanceSection.classList.remove('hidden');
+                return;
+            }
+
+            const coinEnabled = ds.coin_enabled;
+            const voucherEnabled = ds.voucher_enabled;
+
+            if (!coinEnabled && !voucherEnabled) {
+                // Maintenance mode
+                elements.maintenanceSection.classList.remove('hidden');
+                return;
+            }
+
+            // Show coin section
+            if (coinEnabled) {
+                elements.coinSection.classList.remove('hidden');
+                renderCoinRates(ds.coin_rates || []);
+                updateCoinSlotStatus(ds.coinslot_status === 'enabled');
+            }
+
+            // Show divider if both enabled
+            if (coinEnabled && voucherEnabled) {
+                elements.sectionDivider.classList.remove('hidden');
+            }
+
+            // Show voucher section
+            if (voucherEnabled) {
+                elements.voucherSection.classList.remove('hidden');
+            }
+        }
+
+        // ─── Coin Rates ─────────────────────────────────────────────
+        function renderCoinRates(rates) {
+            if (!rates || rates.length === 0) {
+                elements.ratesTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="2" style="text-align: center; color: var(--text-secondary);">
+                            No rates configured
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            elements.ratesTableBody.innerHTML = rates.map(rate => `
+                <tr>
+                    <td class="rate-amount">Php ${parseFloat(rate.amount_php).toFixed(2)}</td>
+                    <td>${rate.duration_minutes} mins</td>
+                </tr>
+            `).join('');
+        }
+
+        function updateCoinSlotStatus(enabled) {
+            if (enabled) {
+                elements.coinStatusDot.classList.remove('offline');
+                elements.coinStatusText.textContent = 'Coin slot ready';
+            } else {
+                elements.coinStatusDot.classList.add('offline');
+                elements.coinStatusText.textContent = 'Coin system offline';
+            }
+        }
+
+        // ─── WebSocket ──────────────────────────────────────────────
+        let ws = null;
+        let wsReconnectTimer = null;
+
+        function initWebSocket() {
+            if (!window.WebSocket) {
+                console.warn('WebSocket not supported');
+                return;
+            }
+
+            connectWebSocket();
+        }
+
+        function connectWebSocket() {
+            try {
+                ws = new WebSocket(CONFIG.wsEndpoint);
+
+                ws.onopen = () => {
+                    console.log('WebSocket connected');
+                    state.wsConnected = true;
+                    clearTimeout(wsReconnectTimer);
+                    
+                    // Subscribe to pulse updates
+                    ws.send(JSON.stringify({ type: 'subscribe_pulse' }));
+                };
+
+                ws.onmessage = (event) => {
+                    try {
+                        const message = JSON.parse(event.data);
+                        handleWebSocketMessage(message);
+                    } catch (e) {
+                        console.error('WebSocket message parse error:', e);
+                    }
+                };
+
+                ws.onclose = () => {
+                    console.log('WebSocket disconnected');
+                    state.wsConnected = false;
+                    scheduleReconnect();
+                };
+
+                ws.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    state.wsConnected = false;
+                };
+
+            } catch (error) {
+                console.error('WebSocket connection error:', error);
+                scheduleReconnect();
+            }
+        }
+
+        function scheduleReconnect() {
+            clearTimeout(wsReconnectTimer);
+            wsReconnectTimer = setTimeout(connectWebSocket, 5000);
+        }
+
+        function handleWebSocketMessage(message) {
+            switch (message.type) {
+                case 'pulse_update':
+                    handlePulseUpdate(message);
+                    break;
+                case 'device_status':
+                    handleDeviceStatusUpdate(message.data);
+                    break;
+                case 'pong':
+                    // Heartbeat response
+                    break;
+            }
+        }
+
+        function handlePulseUpdate(data) {
+            state.pulseCount = data.pulse_count || 0;
+            
+            // Update credit display
+            if (state.pulseCount > 0) {
+                elements.creditDisplay.classList.add('active');
+                elements.creditPulses.textContent = `${state.pulseCount} pulse${state.pulseCount !== 1 ? 'es' : ''} detected`;
+                
+                // Check if we have a matching credit
+                if (data.credit) {
+                    const minutes = data.credit.duration_minutes;
+                    elements.creditTime.textContent = formatDuration(minutes * 60);
+                    elements.creditDisplay.classList.add('has-credit');
+                    elements.activateCoinBtn.classList.remove('hidden');
+                } else {
+                    elements.creditTime.textContent = 'Insert more coins...';
+                    elements.creditDisplay.classList.remove('has-credit');
+                    elements.activateCoinBtn.classList.add('hidden');
+                }
+            } else {
+                elements.creditDisplay.classList.remove('active', 'has-credit');
+                elements.activateCoinBtn.classList.add('hidden');
+            }
+        }
+
+        function handleDeviceStatusUpdate(data) {
+            if (!data) return;
+            
+            updateCoinSlotStatus(data.coinslot_powered);
+            
+            // Reload if major changes detected
+            if (state.deviceStatus) {
+                const coinChanged = state.deviceStatus.coin_enabled !== data.coin_enabled;
+                const voucherChanged = state.deviceStatus.voucher_enabled !== data.voucher_enabled;
+                
+                if (coinChanged || voucherChanged) {
+                    location.reload();
+                }
+            }
+        }
+
+        // ─── Voucher Submission ─────────────────────────────────────
+        async function submitVoucher(event) {
+            event.preventDefault();
+            
+            const code = elements.voucherCode.value.trim().toUpperCase();
+            if (!code) return;
+
+            setLoading(elements.voucherSubmitBtn, true);
+
+            try {
+                const response = await fetch('/api/redeem_voucher', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        voucher_code: code,
+                        mac_address: state.macAddress,
+                        client_ip: state.clientIp
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.status === 'success') {
+                    showStatus(`Success! ${result.duration_minutes} minutes granted. Redirecting...`, 'success');
+                    
+                    // Redirect after delay
+                    setTimeout(() => {
+                        if (result.redirect_url) {
+                            window.location.href = result.redirect_url;
+                        }
+                    }, 2000);
+                } else {
+                    const errorMsg = result.message || 'Invalid voucher code';
+                    showStatus(errorMsg, 'error');
+                    setLoading(elements.voucherSubmitBtn, false);
+                }
+
+            } catch (error) {
+                console.error('Voucher submission error:', error);
+                showStatus('Network error. Please try again.', 'error');
+                setLoading(elements.voucherSubmitBtn, false);
+            }
+        }
+
+        // ─── Coin Activation ────────────────────────────────────────
+        async function activateCoinSession() {
+            if (state.pulseCount === 0) return;
+
+            setLoading(elements.activateCoinBtn, true);
+
+            try {
+                const response = await fetch('/api/activate_coin_session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mac_address: state.macAddress,
+                        pulses: state.pulseCount,
+                        client_ip: state.clientIp
+                    })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.status === 'success') {
+                    showStatus(`Activated! ${result.duration_minutes} minutes granted. Redirecting...`, 'success');
+                    
+                    setTimeout(() => {
+                        if (result.redirect_url) {
+                            window.location.href = result.redirect_url;
+                        }
+                    }, 2000);
+                } else {
+                    const errorMsg = result.message || 'Failed to activate session';
+                    showStatus(errorMsg, 'error');
+                    setLoading(elements.activateCoinBtn, false);
+                }
+
+            } catch (error) {
+                console.error('Coin activation error:', error);
+                showStatus('Network error. Please try again.', 'error');
+                setLoading(elements.activateCoinBtn, false);
+            }
+        }
+
+        // ─── Session Check ──────────────────────────────────────────
+        async function checkExistingSession() {
+            try {
+                const response = await fetch(`/api/session_status?mac_address=${encodeURIComponent(state.macAddress)}`);
+                if (!response.ok) return;
+
+                const result = await response.json();
+                
+                if (result.has_session && result.session) {
+                    const remaining = result.session.remaining_seconds;
+                    showStatus(
+                        `You have an active session with ${formatDuration(remaining)} remaining.`,
+                        'success'
+                    );
+                }
+            } catch (error) {
+                console.error('Session check error:', error);
+            }
+        }
+
+        // ─── Status Banner ──────────────────────────────────────────
+        function showStatus(message, type = 'info') {
+            elements.statusText.textContent = message;
+            elements.statusBanner.className = 'status-banner active ' + type;
+            
+            // Auto-hide after 8 seconds for non-errors
+            if (type !== 'error') {
+                setTimeout(() => {
+                    elements.statusBanner.classList.remove('active');
+                }, 8000);
+            }
+        }
+
+        // ─── Loading State ──────────────────────────────────────────
+        function setLoading(button, loading) {
+            button.disabled = loading;
+            button.classList.toggle('loading', loading);
+        }
+
+        // ─── Duration Formatter ─────────────────────────────────────
+        function formatDuration(seconds) {
+            if (seconds <= 0) return '00:00:00';
+            
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = Math.floor(seconds % 60);
+            
+            if (hours > 0) {
+                return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+            
+            return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // ─── Help Modal ─────────────────────────────────────────────
+        function showHelp() {
+            elements.helpModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeHelp() {
+            elements.helpModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function closeHelpOnOverlay(event) {
+            if (event.target === elements.helpModal) {
+                closeHelp();
+            }
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && elements.helpModal.classList.contains('active')) {
+                closeHelp();
+            }
+        });
+
+        // ─── Heartbeat ──────────────────────────────────────────────
+        setInterval(() => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'ping' }));
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

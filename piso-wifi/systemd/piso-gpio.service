@@ -1,0 +1,30 @@
+[Unit]
+Description=Piso Wi-Fi GPIO Coin Slot Handler
+After=network.target piso-wifi.service
+Wants=piso-wifi.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/piso-wifi
+Environment=PYTHONPATH=/opt/piso-wifi
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/piso-wifi/gpio_handler.py
+Restart=always
+RestartSec=5
+StartLimitInterval=60s
+StartLimitBurst=3
+
+# GPIO requires root access on most systems
+NoNewPrivileges=false
+ProtectSystem=false
+ProtectHome=false
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=piso-gpio
+
+[Install]
+WantedBy=multi-user.target

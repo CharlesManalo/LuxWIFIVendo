@@ -1,0 +1,30 @@
+[Unit]
+Description=Piso Wi-Fi FastAPI Backend
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/piso-wifi
+Environment=PYTHONPATH=/opt/piso-wifi
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m uvicorn main:app --host 0.0.0.0 --port 8000 --workers 2
+Restart=always
+RestartSec=5
+StartLimitInterval=60s
+StartLimitBurst=3
+
+# Security hardening (adjust as needed)
+NoNewPrivileges=false
+ProtectSystem=false
+ProtectHome=false
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=piso-wifi
+
+[Install]
+WantedBy=multi-user.target

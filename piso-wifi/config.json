@@ -1,0 +1,51 @@
+{
+  "gateway": {
+    "ip": "192.168.1.1",
+    "fas_url": "http://192.168.1.239:8000/auth",
+    "opennds_port": 2050,
+    "admin_socket": "/var/run/ndsctl"
+  },
+  "server": {
+    "host": "0.0.0.0",
+    "port_http": 80,
+    "port_https": 443,
+    "port_api": 8000,
+    "port_admin": 8001,
+    "workers": 2,
+    "reload": false
+  },
+  "gpio": {
+    "pulse_input_pin": 3,
+    "relay_output_pin": 11,
+    "pulse_timeout_seconds": 5,
+    "bounce_debounce_ms": 100,
+    "board_mode": "BOARD"
+  },
+  "database": {
+    "path": "/opt/piso-wifi/db.sqlite3",
+    "backup_interval_hours": 6,
+    "backup_retention_days": 30
+  },
+  "timeouts": {
+    "session_idle_minutes": 120,
+    "pulse_gap_seconds": 5,
+    "fraud_threshold_pulses_per_min": 100,
+    "voucher_code_timeout_seconds": 30
+  },
+  "security": {
+    "bcrypt_rounds": 12,
+    "jwt_secret": "CHANGE_ME_IN_PRODUCTION_piso_wifi_jwt_secret_2025",
+    "jwt_algorithm": "HS256",
+    "jwt_expiry_hours": 24,
+    "rate_limit_per_minute": 10,
+    "admin_session_timeout_minutes": 30,
+    "max_login_attempts": 5,
+    "lockout_duration_minutes": 15
+  },
+  "logging": {
+    "level": "INFO",
+    "max_bytes": 10485760,
+    "backup_count": 5,
+    "format": "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
+  }
+}

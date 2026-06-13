@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>Piso Wi-Fi Admin Dashboard</title>
+    <style>
+        /* ─── CSS Reset & Variables ────────────────────────────────── */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --bg-hover: #475569;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent: #10b981;
+            --accent-hover: #059669;
+            --accent-glow: rgba(16, 185, 129, 0.3);
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --success: #10b981;
+            --border: #475569;
+            --input-bg: #1e293b;
+            --sidebar-width: 260px;
+            --sidebar-collapsed: 70px;
+            --header-height: 64px;
+            --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        html { font-size: 16px; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ─── Scrollbar ────────────────────────────────────────────── */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--bg-card); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--bg-hover); }
+
+        /* ─── Login Page ───────────────────────────────────────────── */
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #1a365d 100%);
+            padding: 1rem;
+        }
+
+        .login-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .login-logo h1 {
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-top: 0.5rem;
+        }
+
+        .login-logo .icon {
+            font-size: 2.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.375rem;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            font-family: inherit;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-spinner {
+            display: none;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .btn.loading .btn-spinner { display: inline-block; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ─── Alert ────────────────────────────────────────────────── */
+        .alert {
+            padding: 0.875rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            display: none;
+        }
+
+        .alert.active { display: block; }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            color: #fca5a5;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            color: #6ee7b7;
+        }
+
+        /* ─── Dashboard Layout ─────────────────────────────────────── */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .dashboard.active { display: flex; }
+
+        /* ─── Sidebar ──────────────────────────────────────────────── */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+            transition: width 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-header .icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent);
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 0.75rem 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            padding: 0.75rem 1.25rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9375rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            font-family: inherit;
+            text-align: left;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--bg-card);
+            color: var(--accent);
+            border-right: 3px solid var(--accent);
+        }
+
+        .nav-item .icon {
+            font-size: 1.25rem;
+            width: 24px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .nav-item .label {
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar-footer {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            overflow: hidden;
+        }
+
+        .user-name {
+            font-size: 0.875rem;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: capitalize;
+        }
+
+        /* ─── Main Content ─────────────────────────────────────────── */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ─── Top Header ───────────────────────────────────────────── */
+        .top-header {
+            height: var(--header-height);
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* ─── Page Content ─────────────────────────────────────────── */
+        .page-content {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ─── Stats Grid ───────────────────────────────────────────── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-value.danger { color: var(--danger); }
+        .stat-value.warning { color: var(--warning); }
+
+        /* ─── Card ─────────────────────────────────────────────────── */
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* ─── Table ────────────────────────────────────────────────── */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.875rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-table th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        .data-table tbody tr:hover {
+            background: rgba(71, 85, 105, 0.3);
+        }
+
+        .data-table td {
+            color: var(--text-primary);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        /* ─── Status Badge ─────────────────────────────────────────── */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #6ee7b7;
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fcd34d;
+        }
+
+        .badge-info {
+            background: rgba(59, 130, 246, 0.15);
+            color: #93c5fd;
+        }
+
+        /* ─── Toggle Switch ────────────────────────────────────────── */
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 0;
+        }
+
+        .toggle-label {
+            flex: 1;
+            font-size: 0.9375rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            background: var(--bg-card);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch.active {
+            background: var(--accent);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(22px);
+        }
+
+        /* ─── Modal ────────────────────────────────────────────────── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        /* ─── Form Elements ────────────────────────────────────────── */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            font-family: inherit;
+            color: var(--text-primary);
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .form-select:focus {
+            border-color: var(--accent);
+        }
+
+        textarea.form-input {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* ─── Action Buttons ───────────────────────────────────────── */
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover { opacity: 0.85; }
+
+        .action-btn-pause { background: var(--warning); color: #000; }
+        .action-btn-disconnect { background: var(--danger); color: #fff; }
+        .action-btn-view { background: var(--bg-hover); color: var(--text-primary); }
+
+        /* ─── Empty State ──────────────────────────────────────────── */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* ─── Pagination ───────────────────────────────────────────── */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding: 0.75rem;
+        }
+
+        .page-btn {
+            padding: 0.5rem 0.875rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.875rem;
+        }
+
+        .page-btn:hover { background: var(--bg-hover); }
+        .page-btn.active { background: var(--accent); border-color: var(--accent); }
+        .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* ─── Responsive ───────────────────────────────────────────── */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ─── Print ────────────────────────────────────────────────── */
+        @media print {
+            .sidebar, .top-header, .btn { display: none !important; }
+            .main-content { margin-left: 0; }
+        }
+
+        /* ─── Accessibility ────────────────────────────────────────── */
+        *:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* ─── Chart Placeholder ────────────────────────────────────── */
+        .chart-placeholder {
+            height: 250px;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        /* ─── Filter Bar ───────────────────────────────────────────── */
+        .filter-bar {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar .form-input,
+        .filter-bar .form-select {
+            width: auto;
+            min-width: 150px;
+        }
+    </style>
+</head>
+<body>
+    <!-- ─── LOGIN PAGE ───────────────────────────────────────────── -->
+    <div id="loginPage" class="login-page">
+        <div class="login-box">
+            <div class="login-logo">
+                <span class="icon">📶</span>
+                <h1>Piso Wi-Fi Admin</h1>
+            </div>
+
+            <div id="loginAlert" class="alert"></div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label" for="loginUsername">Username</label>
+                    <input type="text" id="loginUsername" class="form-input" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" class="form-input" required autocomplete="current-password">
+                </div>
+                <button type="submit" id="loginBtn" class="btn btn-primary">
+                    Sign In
+                    <span class="btn-spinner"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ─── DASHBOARD ────────────────────────────────────────────── -->
+    <div id="dashboard" class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <span class="icon">📶</span>
+                <h2>Piso Wi-Fi</h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" onclick="navigateTo('overview')">
+                    <span class="icon">📊</span>
+                    <span class="label">Overview</span>
+                </button>
+                <button class="nav-item" onclick="navigateTo('vouchers')">
+                    <span class="icon">🎫</span>
+                    <span class="label">Vouchers</span>
+                </button>
+                <button class="nav-item" onclick="navigateTo('sessions')">
+                    <span class="icon">👥</span>
+                    <span class="label">Sessions</span>
+                </button>
+                <button class="nav-item" onclick="navigateTo('blacklist')">
+                    <span class="icon">🚫</span>
+                    <span class="label">Blacklist</span>
+                </button>
+                <button class="nav-item" onclick="navigateTo('settings')">
+                    <span class="icon">⚙️</span>
+                    <span class="label">Settings</span>
+                </button>
+                <button class="nav-item" onclick="navigateTo('analytics')">
+                    <span class="icon">📈</span>
+                    <span class="label">Analytics</span>
+                </button>
+                <button class="nav-item" onclick="navigateTo('logs')">
+                    <span class="icon">📋</span>
+                    <span class="label">Audit Logs</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Admin</div>
+                        <div class="user-role" id="userRole">Super Admin</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="handleLogout()" style="width: 100%;">
+                    Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="top-header">
+                <h1 class="header-title" id="pageTitle">Overview</h1>
+                <div class="header-actions">
+                    <span id="gatewayStatus" class="badge badge-success">● Gateway Online</span>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <!-- OVERVIEW PAGE -->
+                <div id="page-overview" class="page active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Today's Revenue</div>
+                            <div class="stat-value" id="statRevenue">₱0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Vouchers Redeemed</div>
+                            <div class="stat-value" id="statVouchers">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Active Sessions</div>
+                            <div class="stat-value" id="statSessions">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">WiFi Clients</div>
+                            <div class="stat-value" id="statClients">0</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">System Status</h3>
+                        </div>
+                        <div style="display: grid; gap: 0.75rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                <span>Coin System</span>
+                                <span id="sysCoinStatus" class="badge badge-success">Enabled</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                <span>Voucher System</span>
+                                <span id="sysVoucherStatus" class="badge badge-success">Enabled</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                <span>Coin Slot Power</span>
+                                <span id="sysCoinslotStatus" class="badge badge-success">On</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                <span>K2 Gateway</span>
+                                <span id="sysGatewayStatus" class="badge badge-success">Online</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0;">
+                                <span>Gateway Uptime</span>
+                                <span id="sysUptime" class="badge badge-info">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Quick Actions</h3>
+                        </div>
+                        <div class="action-btns">
+                            <button class="btn btn-primary btn-sm" onclick="navigateTo('vouchers'); showModal('generateVouchersModal')">
+                                Generate Vouchers
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="navigateTo('logs')">
+                                View Logs
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="navigateTo('settings')">
+                                Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VOUCHERS PAGE -->
+                <div id="page-vouchers" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Generate Vouchers</h3>
+                            <button class="btn btn-primary btn-sm" onclick="showModal('generateVouchersModal')">
+                                + Generate New
+                            </button>
+                        </div>
+                        <div class="filter-bar">
+                            <select class="form-select" id="voucherFilterStatus" onchange="loadVouchers()">
+                                <option value="">All Status</option>
+                                <option value="active">Active</option>
+                                <option value="used">Used</option>
+                                <option value="expired">Expired</option>
+                                <option value="disabled">Disabled</option>
+                            </select>
+                            <input type="text" class="form-input" placeholder="Search prefix..." id="voucherFilterPrefix" oninput="debounce(loadVouchers, 300)()">
+                        </div>
+                        <div class="table-container" id="vouchersTableContainer">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Duration</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Generated</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vouchersTableBody">
+                                    <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" id="vouchersPagination"></div>
+                    </div>
+                </div>
+
+                <!-- SESSIONS PAGE -->
+                <div id="page-sessions" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Active Sessions</h3>
+                            <div class="action-btns">
+                                <button class="btn btn-secondary btn-sm" onclick="loadSessions()">Refresh</button>
+                                <button class="btn btn-danger btn-sm" onclick="expireOldSessions()">Expire Old</button>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>MAC Address</th>
+                                        <th>IP Address</th>
+                                        <th>Payment</th>
+                                        <th>Time Left</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sessionsTableBody">
+                                    <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLACKLIST PAGE -->
+                <div id="page-blacklist" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Blacklist Management</h3>
+                            <button class="btn btn-primary btn-sm" onclick="showModal('addBlacklistModal')">+ Add MAC</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>MAC Address</th>
+                                        <th>Status</th>
+                                        <th>Reason</th>
+                                        <th>Applied</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="blacklistTableBody">
+                                    <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS PAGE -->
+                <div id="page-settings" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Master Control Toggles</h3>
+                        </div>
+                        <div class="toggle">
+                            <span class="toggle-label">Coin Payment Enabled</span>
+                            <div class="toggle-switch" id="toggleCoin" onclick="toggleSetting('coin_enabled')"></div>
+                        </div>
+                        <div class="toggle">
+                            <span class="toggle-label">Voucher Payment Enabled</span>
+                            <div class="toggle-switch" id="toggleVoucher" onclick="toggleSetting('voucher_enabled')"></div>
+                        </div>
+                        <div class="toggle">
+                            <span class="toggle-label">Coin Slot Power (PA1)</span>
+                            <div class="toggle-switch" id="toggleCoinslot" onclick="toggleSetting('coinslot_powered')"></div>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <button class="btn btn-primary" onclick="saveDeviceControl()">Apply Changes</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Coin Rates</h3>
+                            <button class="btn btn-primary btn-sm" onclick="showModal('addRateModal')">+ Add Rate</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Pulses</th>
+                                        <th>Amount (PHP)</th>
+                                        <th>Duration (min)</th>
+                                        <th>Active</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ratesTableBody">
+                                    <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card" id="adminUsersSection" style="display: none;">
+                        <div class="card-header">
+                            <h3 class="card-title">Admin Users</h3>
+                            <button class="btn btn-primary btn-sm" onclick="showModal('addAdminModal')">+ Add Admin</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Username</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminUsersTableBody">
+                                    <tr><td colspan="4" class="empty-state">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ANALYTICS PAGE -->
+                <div id="page-analytics" class="page">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Sessions (Today)</div>
+                            <div class="stat-value" id="analyticsTotalSessions">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Coin Sessions</div>
+                            <div class="stat-value" id="analyticsCoinSessions">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Voucher Sessions</div>
+                            <div class="stat-value" id="analyticsVoucherSessions">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Unique Devices</div>
+                            <div class="stat-value" id="analyticsUniqueDevices">0</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Hourly Usage</h3>
+                        </div>
+                        <div class="chart-placeholder" id="hourlyChart">
+                            Loading chart data...
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Transaction Breakdown</h3>
+                        </div>
+                        <div id="transactionBreakdown" style="padding: 1rem 0;">
+                            Loading...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LOGS PAGE -->
+                <div id="page-logs" class="page">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Audit Logs</h3>
+                            <div class="action-btns">
+                                <button class="btn btn-secondary btn-sm" onclick="exportLogs('csv')">Export CSV</button>
+                                <button class="btn btn-secondary btn-sm" onclick="exportLogs('json')">Export JSON</button>
+                            </div>
+                        </div>
+                        <div class="filter-bar">
+                            <select class="form-select" id="logFilterType" onchange="loadLogs()">
+                                <option value="">All Events</option>
+                                <option value="voucher_redeemed">Voucher Redeemed</option>
+                                <option value="coin_session_start">Coin Session</option>
+                                <option value="session_expired">Session Expired</option>
+                                <option value="admin_action">Admin Action</option>
+                                <option value="mac_blocked">MAC Blocked</option>
+                            </select>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Event</th>
+                                        <th>MAC</th>
+                                        <th>Admin</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logsTableBody">
+                                    <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ─── MODALS ───────────────────────────────────────────────── -->
+
+    <!-- Generate Vouchers Modal -->
+    <div class="modal-overlay" id="generateVouchersModal" onclick="closeModalOnOverlay(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">Generate Vouchers</h3>
+                <button class="modal-close" onclick="hideModal('generateVouchersModal')">&times;</button>
+            </div>
+            <form onsubmit="handleGenerateVouchers(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" class="form-input" id="genQuantity" value="10" min="1" max="1000" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Duration (minutes)</label>
+                        <input type="number" class="form-input" id="genDuration" value="60" min="5" max="10080" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Prefix</label>
+                        <input type="text" class="form-input" id="genPrefix" value="BATCH" maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Amount (PHP)</label>
+                        <input type="number" class="form-input" id="genAmount" value="0" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Expiry Date (optional)</label>
+                    <input type="date" class="form-input" id="genExpiry">
+                </div>
+                <button type="submit" class="btn btn-primary" id="genVouchersBtn">
+                    Generate
+                    <span class="btn-spinner"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Blacklist Modal -->
+    <div class="modal-overlay" id="addBlacklistModal" onclick="closeModalOnOverlay(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">Add to Blacklist</h3>
+                <button class="modal-close" onclick="hideModal('addBlacklistModal')">&times;</button>
+            </div>
+            <form onsubmit="handleAddBlacklist(event)">
+                <div class="form-group">
+                    <label class="form-label">MAC Address</label>
+                    <input type="text" class="form-input" id="blMac" placeholder="AA:BB:CC:DD:EE:FF" pattern="^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" id="blStatus">
+                        <option value="disabled">Disabled (Permanent)</option>
+                        <option value="paused">Paused (Temporary)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reason</label>
+                    <input type="text" class="form-input" id="blReason" placeholder="Reason for blocking">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Expires At (optional)</label>
+                    <input type="datetime-local" class="form-input" id="blExpires">
+                </div>
+                <button type="submit" class="btn btn-danger">Add to Blacklist</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Rate Modal -->
+    <div class="modal-overlay" id="addRateModal" onclick="closeModalOnOverlay(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Coin Rate</h3>
+                <button class="modal-close" onclick="hideModal('addRateModal')">&times;</button>
+            </div>
+            <form onsubmit="handleAddRate(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Pulses</label>
+                        <input type="number" class="form-input" id="ratePulses" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Amount (PHP)</label>
+                        <input type="number" class="form-input" id="rateAmount" min="0" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Duration (minutes)</label>
+                    <input type="number" class="form-input" id="rateDuration" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Label (optional)</label>
+                    <input type="text" class="form-input" id="rateLabel" placeholder="e.g., Piso 1 = 15 mins">
+                </div>
+                <button type="submit" class="btn btn-primary">Add Rate</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Admin Modal -->
+    <div class="modal-overlay" id="addAdminModal" onclick="closeModalOnOverlay(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Admin User</h3>
+                <button class="modal-close" onclick="hideModal('addAdminModal')">&times;</button>
+            </div>
+            <form onsubmit="handleAddAdmin(event)">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-input" id="adminUsername" minlength="3" maxlength="50" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-input" id="adminPassword" minlength="8" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="adminEmail">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <select class="form-select" id="adminRole">
+                        <option value="operator">Operator</option>
+                        <option value="super_admin">Super Admin</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Create Admin</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ─── State ──────────────────────────────────────────────────
+        let currentPage = 'overview';
+        let authToken = localStorage.getItem('piso_admin_token');
+        let currentUser = null;
+        let deviceControl = {};
+
+        // ─── Page Titles ────────────────────────────────────────────
+        const pageTitles = {
+            overview: 'Overview',
+            vouchers: 'Voucher Management',
+            sessions: 'Active Sessions',
+            blacklist: 'Blacklist',
+            settings: 'Settings',
+            analytics: 'Analytics',
+            logs: 'Audit Logs'
+        };
+
+        // ─── Init ───────────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            if (authToken) {
+                validateToken();
+            } else {
+                showLogin();
+            }
+        });
+
+        // ─── Auth ───────────────────────────────────────────────────
+        async function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+            
+            btn.classList.add('loading');
+            hideAlert();
+
+            try {
+                const response = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.status === 'success') {
+                    authToken = result.token;
+                    localStorage.setItem('piso_admin_token', authToken);
+                    currentUser = { username: result.username, role: result.role };
+                    showDashboard();
+                } else {
+                    showAlert(result.detail || 'Login failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Network error. Please try again.', 'error');
+            } finally {
+                btn.classList.remove('loading');
+            }
+        }
+
+        async function validateToken() {
+            try {
+                const response = await fetch('/api/admin/me', {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    currentUser = { username: result.username, role: result.role };
+                    showDashboard();
+                } else {
+                    throw new Error('Invalid token');
+                }
+            } catch (error) {
+                localStorage.removeItem('piso_admin_token');
+                authToken = null;
+                showLogin();
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('piso_admin_token');
+            authToken = null;
+            currentUser = null;
+            location.reload();
+        }
+
+        // ─── UI Toggle ──────────────────────────────────────────────
+        function showLogin() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('dashboard').classList.remove('active');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+            
+            // Update user info
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser.username;
+                document.getElementById('userRole').textContent = currentUser.role;
+                document.getElementById('userAvatar').textContent = currentUser.username.charAt(0).toUpperCase();
+                
+                // Show admin management for super_admin
+                if (currentUser.role === 'super_admin') {
+                    document.getElementById('adminUsersSection').style.display = 'block';
+                }
+            }
+
+            // Load initial data
+            loadOverview();
+        }
+
+        function navigateTo(page) {
+            currentPage = page;
+            
+            // Update nav
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Update page title
+            document.getElementById('pageTitle').textContent = pageTitles[page] || page;
+            
+            // Show page
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${page}`).classList.add('active');
+            
+            // Load page data
+            switch(page) {
+                case 'overview': loadOverview(); break;
+                case 'vouchers': loadVouchers(); break;
+                case 'sessions': loadSessions(); break;
+                case 'blacklist': loadBlacklist(); break;
+                case 'settings': loadSettings(); break;
+                case 'analytics': loadAnalytics(); break;
+                case 'logs': loadLogs(); break;
+            }
+        }
+
+        // ─── API Helper ─────────────────────────────────────────────
+        async function api(endpoint, options = {}) {
+            const url = `/api/admin${endpoint}`;
+            const config = {
+                headers: {
+                    'Authorization': `Bearer ${authToken}`,
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                },
+                ...options
+            };
+
+            if (config.body && typeof config.body === 'object') {
+                config.body = JSON.stringify(config.body);
+            }
+
+            const response = await fetch(url, config);
+            
+            if (response.status === 401) {
+                handleLogout();
+                throw new Error('Session expired');
+            }
+
+            return response;
+        }
+
+        // ─── Overview ───────────────────────────────────────────────
+        async function loadOverview() {
+            try {
+                const response = await api('/stats');
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    const today = result.today || {};
+                    document.getElementById('statRevenue').textContent = '₱' + (today.revenue_php || 0).toFixed(2);
+                    document.getElementById('statVouchers').textContent = today.vouchers_redeemed || 0;
+                    document.getElementById('statSessions').textContent = result.active_sessions || 0;
+                    document.getElementById('statClients').textContent = result.system?.wifi_clients || 0;
+
+                    // System status
+                    const sys = result.system || {};
+                    document.getElementById('sysCoinStatus').textContent = sys.coin_enabled ? 'Enabled' : 'Disabled';
+                    document.getElementById('sysCoinStatus').className = 'badge ' + (sys.coin_enabled ? 'badge-success' : 'badge-danger');
+                    
+                    document.getElementById('sysVoucherStatus').textContent = sys.voucher_enabled ? 'Enabled' : 'Disabled';
+                    document.getElementById('sysVoucherStatus').className = 'badge ' + (sys.voucher_enabled ? 'badge-success' : 'badge-danger');
+                    
+                    document.getElementById('sysCoinslotStatus').textContent = sys.coinslot_powered ? 'On' : 'Off';
+                    document.getElementById('sysCoinslotStatus').className = 'badge ' + (sys.coinslot_powered ? 'badge-success' : 'badge-danger');
+                    
+                    document.getElementById('sysGatewayStatus').textContent = sys.gateway_online ? 'Online' : 'Offline';
+                    document.getElementById('sysGatewayStatus').className = 'badge ' + (sys.gateway_online ? 'badge-success' : 'badge-danger');
+                    
+                    document.getElementById('sysUptime').textContent = sys.gateway_uptime || '-';
+
+                    document.getElementById('gatewayStatus').textContent = sys.gateway_online ? '● Gateway Online' : '● Gateway Offline';
+                    document.getElementById('gatewayStatus').className = 'badge ' + (sys.gateway_online ? 'badge-success' : 'badge-danger');
+                }
+            } catch (error) {
+                console.error('Error loading overview:', error);
+            }
+        }
+
+        // ─── Vouchers ───────────────────────────────────────────────
+        let voucherOffset = 0;
+        const voucherLimit = 50;
+
+        async function loadVouchers() {
+            try {
+                const status = document.getElementById('voucherFilterStatus').value;
+                const prefix = document.getElementById('voucherFilterPrefix').value;
+                
+                let url = `/vouchers?limit=${voucherLimit}&offset=${voucherOffset}`;
+                if (status) url += `&status=${status}`;
+                if (prefix) url += `&prefix=${encodeURIComponent(prefix)}`;
+
+                const response = await api(url);
+                const result = await response.json();
+
+                const tbody = document.getElementById('vouchersTableBody');
+                
+                if (result.vouchers && result.vouchers.length > 0) {
+                    tbody.innerHTML = result.vouchers.map(v => `
+                        <tr>
+                            <td><code>${escapeHtml(v.code)}</code></td>
+                            <td>${v.duration_minutes} min</td>
+                            <td>₱${parseFloat(v.amount_php || 0).toFixed(2)}</td>
+                            <td><span class="badge badge-${v.status === 'active' ? 'success' : v.status === 'used' ? 'info' : 'danger'}">${v.status}</span></td>
+                            <td>${formatDate(v.created_at)}</td>
+                            <td>
+                                <div class="action-btns">
+                                    ${v.status === 'active' ? `<button class="action-btn action-btn-disconnect" onclick="disableVoucher(${v.id})">Disable</button>` : ''}
+                                    <button class="action-btn action-btn-view" onclick="deleteVoucher(${v.id})">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No vouchers found</td></tr>';
+                }
+
+                renderPagination('vouchersPagination', result.total, voucherLimit, voucherOffset, (offset) => {
+                    voucherOffset = offset;
+                    loadVouchers();
+                });
+            } catch (error) {
+                console.error('Error loading vouchers:', error);
+            }
+        }
+
+        async function handleGenerateVouchers(event) {
+            event.preventDefault();
+            const btn = document.getElementById('genVouchersBtn');
+            btn.classList.add('loading');
+
+            try {
+                const response = await api('/vouchers/generate', {
+                    method: 'POST',
+                    body: {
+                        quantity: parseInt(document.getElementById('genQuantity').value),
+                        duration_minutes: parseInt(document.getElementById('genDuration').value),
+                        prefix: document.getElementById('genPrefix').value,
+                        amount_php: parseFloat(document.getElementById('genAmount').value),
+                        expiry_date: document.getElementById('genExpiry').value || null
+                    }
+                });
+
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    hideModal('generateVouchersModal');
+                    loadVouchers();
+                    alert(`Generated ${result.generated} vouchers successfully!`);
+                } else {
+                    alert(result.detail || 'Failed to generate vouchers');
+                }
+            } catch (error) {
+                alert('Error generating vouchers');
+            } finally {
+                btn.classList.remove('loading');
+            }
+        }
+
+        async function disableVoucher(id) {
+            if (!confirm('Disable this voucher?')) return;
+            
+            try {
+                await api(`/vouchers/${id}/disable`, { method: 'POST' });
+                loadVouchers();
+            } catch (error) {
+                alert('Error disabling voucher');
+            }
+        }
+
+        async function deleteVoucher(id) {
+            if (!confirm('Delete this voucher permanently?')) return;
+            
+            try {
+                await api(`/vouchers/${id}`, { method: 'DELETE' });
+                loadVouchers();
+            } catch (error) {
+                alert('Error deleting voucher');
+            }
+        }
+
+        // ─── Sessions ───────────────────────────────────────────────
+        async function loadSessions() {
+            try {
+                const response = await api('/sessions');
+                const result = await response.json();
+
+                const tbody = document.getElementById('sessionsTableBody');
+                
+                if (result.sessions && result.sessions.length > 0) {
+                    tbody.innerHTML = result.sessions.map(s => {
+                        const remaining = s.seconds_remaining || 0;
+                        const hours = Math.floor(remaining / 3600);
+                        const mins = Math.floor((remaining % 3600) / 60);
+                        const secs = remaining % 60;
+                        const timeLeft = `${hours}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+                        
+                        return `
+                            <tr>
+                                <td><code>${escapeHtml(s.mac_address)}</code></td>
+                                <td>${s.client_ip || '-'}</td>
+                                <td><span class="badge badge-${s.payment_method === 'voucher' ? 'info' : 'success'}">${s.payment_method}</span></td>
+                                <td>${timeLeft}</td>
+                                <td>
+                                    <div class="action-btns">
+                                        <button class="action-btn action-btn-disconnect" onclick="terminateSession('${s.mac_address}')">Disconnect</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No active sessions</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading sessions:', error);
+            }
+        }
+
+        async function terminateSession(mac) {
+            if (!confirm(`Terminate session for ${mac}?`)) return;
+            
+            try {
+                await api(`/sessions/${encodeURIComponent(mac)}/terminate`, { method: 'POST' });
+                loadSessions();
+            } catch (error) {
+                alert('Error terminating session');
+            }
+        }
+
+        async function expireOldSessions() {
+            if (!confirm('Expire all old sessions?')) return;
+            
+            try {
+                const response = await api('/sessions/expire-old', { method: 'POST' });
+                const result = await response.json();
+                alert(`Expired ${result.expired_count || 0} sessions`);
+                loadSessions();
+            } catch (error) {
+                alert('Error expiring sessions');
+            }
+        }
+
+        // ─── Blacklist ──────────────────────────────────────────────
+        async function loadBlacklist() {
+            try {
+                const response = await api('/blacklist');
+                const result = await response.json();
+
+                const tbody = document.getElementById('blacklistTableBody');
+                
+                if (result.entries && result.entries.length > 0) {
+                    tbody.innerHTML = result.entries.map(e => `
+                        <tr>
+                            <td><code>${escapeHtml(e.mac_address)}</code></td>
+                            <td><span class="badge badge-${e.status === 'disabled' ? 'danger' : 'warning'}">${e.status}</span></td>
+                            <td>${escapeHtml(e.reason || '-')}</td>
+                            <td>${formatDate(e.applied_at)}</td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn action-btn-view" onclick="removeFromBlacklist('${e.mac_address}')">Remove</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No blacklisted devices</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading blacklist:', error);
+            }
+        }
+
+        async function handleAddBlacklist(event) {
+            event.preventDefault();
+            
+            try {
+                const response = await api('/blacklist', {
+                    method: 'POST',
+                    body: {
+                        mac_address: document.getElementById('blMac').value,
+                        status: document.getElementById('blStatus').value,
+                        reason: document.getElementById('blReason').value,
+                        expires_at: document.getElementById('blExpires').value || null
+                    }
+                });
+
+                if (response.ok) {
+                    hideModal('addBlacklistModal');
+                    loadBlacklist();
+                    document.getElementById('blMac').value = '';
+                    document.getElementById('blReason').value = '';
+                } else {
+                    alert('Failed to add to blacklist');
+                }
+            } catch (error) {
+                alert('Error adding to blacklist');
+            }
+        }
+
+        async function removeFromBlacklist(mac) {
+            if (!confirm(`Remove ${mac} from blacklist?`)) return;
+            
+            try {
+                await api(`/blacklist/${encodeURIComponent(mac)}`, { method: 'DELETE' });
+                loadBlacklist();
+            } catch (error) {
+                alert('Error removing from blacklist');
+            }
+        }
+
+        // ─── Settings ───────────────────────────────────────────────
+        async function loadSettings() {
+            try {
+                // Load device control
+                const dcResponse = await api('/device-control');
+                const dcResult = await dcResponse.json();
+                
+                if (dcResult.settings) {
+                    deviceControl = dcResult.settings;
+                    document.getElementById('toggleCoin').classList.toggle('active', deviceControl.coin_enabled);
+                    document.getElementById('toggleVoucher').classList.toggle('active', deviceControl.voucher_enabled);
+                    document.getElementById('toggleCoinslot').classList.toggle('active', deviceControl.coinslot_powered);
+                }
+
+                // Load coin rates
+                const ratesResponse = await api('/coin-rates');
+                const ratesResult = await ratesResponse.json();
+
+                const tbody = document.getElementById('ratesTableBody');
+                if (ratesResult.rates && ratesResult.rates.length > 0) {
+                    tbody.innerHTML = ratesResult.rates.map(r => `
+                        <tr>
+                            <td>${r.pulses}</td>
+                            <td>₱${parseFloat(r.amount_php).toFixed(2)}</td>
+                            <td>${r.duration_minutes} min</td>
+                            <td><span class="badge badge-${r.active ? 'success' : 'danger'}">${r.active ? 'Yes' : 'No'}</span></td>
+                            <td>
+                                <div class="action-btns">
+                                    <button class="action-btn action-btn-disconnect" onclick="deleteRate(${r.id})">Delete</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No rates configured</td></tr>';
+                }
+
+                // Load admin users if super_admin
+                if (currentUser?.role === 'super_admin') {
+                    loadAdminUsers();
+                }
+            } catch (error) {
+                console.error('Error loading settings:', error);
+            }
+        }
+
+        function toggleSetting(key) {
+            deviceControl[key] = !deviceControl[key];
+            document.getElementById(`toggle${key.charAt(0).toUpperCase() + key.slice(1).replace('_enabled', '').replace('_powered', '')}`).classList.toggle('active', deviceControl[key]);
+        }
+
+        async function saveDeviceControl() {
+            try {
+                await api('/device-control', {
+                    method: 'PUT',
+                    body: {
+                        coin_enabled: deviceControl.coin_enabled,
+                        voucher_enabled: deviceControl.voucher_enabled,
+                        coinslot_powered: deviceControl.coinslot_powered
+                    }
+                });
+                alert('Settings saved successfully');
+            } catch (error) {
+                alert('Error saving settings');
+            }
+        }
+
+        async function handleAddRate(event) {
+            event.preventDefault();
+            
+            try {
+                const response = await api('/coin-rates', {
+                    method: 'POST',
+                    body: {
+                        pulses: parseInt(document.getElementById('ratePulses').value),
+                        amount_php: parseFloat(document.getElementById('rateAmount').value),
+                        duration_minutes: parseInt(document.getElementById('rateDuration').value),
+                        label: document.getElementById('rateLabel').value
+                    }
+                });
+
+                if (response.ok) {
+                    hideModal('addRateModal');
+                    loadSettings();
+                    document.getElementById('ratePulses').value = '';
+                    document.getElementById('rateAmount').value = '';
+                    document.getElementById('rateDuration').value = '';
+                    document.getElementById('rateLabel').value = '';
+                }
+            } catch (error) {
+                alert('Error adding rate');
+            }
+        }
+
+        async function deleteRate(id) {
+            if (!confirm('Delete this rate?')) return;
+            
+            try {
+                await api(`/coin-rates/${id}`, { method: 'DELETE' });
+                loadSettings();
+            } catch (error) {
+                alert('Error deleting rate');
+            }
+        }
+
+        async function loadAdminUsers() {
+            try {
+                const response = await api('/users');
+                const result = await response.json();
+
+                const tbody = document.getElementById('adminUsersTableBody');
+                if (result.users && result.users.length > 0) {
+                    tbody.innerHTML = result.users.map(u => `
+                        <tr>
+                            <td>${escapeHtml(u.username)}</td>
+                            <td>${escapeHtml(u.email || '-')}</td>
+                            <td><span class="badge badge-${u.role === 'super_admin' ? 'warning' : 'info'}">${u.role}</span></td>
+                            <td>
+                                ${u.username !== currentUser.username ? `
+                                <div class="action-btns">
+                                    <button class="action-btn action-btn-disconnect" onclick="deleteAdminUser(${u.id})">Delete</button>
+                                </div>
+                                ` : '-'}
+                            </td>
+                        </tr>
+                    `).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No admin users</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading admin users:', error);
+            }
+        }
+
+        async function handleAddAdmin(event) {
+            event.preventDefault();
+            
+            try {
+                const response = await api('/users', {
+                    method: 'POST',
+                    body: {
+                        username: document.getElementById('adminUsername').value,
+                        password: document.getElementById('adminPassword').value,
+                        email: document.getElementById('adminEmail').value,
+                        role: document.getElementById('adminRole').value
+                    }
+                });
+
+                if (response.ok) {
+                    hideModal('addAdminModal');
+                    loadAdminUsers();
+                } else {
+                    alert('Failed to create admin user');
+                }
+            } catch (error) {
+                alert('Error creating admin');
+            }
+        }
+
+        async function deleteAdminUser(id) {
+            if (!confirm('Delete this admin user?')) return;
+            
+            try {
+                await api(`/users/${id}`, { method: 'DELETE' });
+                loadAdminUsers();
+            } catch (error) {
+                alert('Error deleting admin');
+            }
+        }
+
+        // ─── Analytics ──────────────────────────────────────────────
+        async function loadAnalytics() {
+            try {
+                const response = await api('/stats');
+                const result = await response.json();
+
+                if (result.today) {
+                    const t = result.today;
+                    document.getElementById('analyticsTotalSessions').textContent = (t.coin_sessions || 0) + (t.voucher_sessions || 0);
+                    document.getElementById('analyticsCoinSessions').textContent = t.coin_sessions || 0;
+                    document.getElementById('analyticsVoucherSessions').textContent = t.voucher_sessions || 0;
+                    document.getElementById('analyticsUniqueDevices').textContent = t.unique_macs || 0;
+                }
+
+                // Load hourly stats
+                const hourlyResponse = await api('/analytics/hourly');
+                const hourlyResult = await hourlyResponse.json();
+
+                const chartDiv = document.getElementById('hourlyChart');
+                if (hourlyResult.hourly && hourlyResult.hourly.length > 0) {
+                    // Simple ASCII bar chart
+                    const maxVal = Math.max(...hourlyResult.hourly.map(h => h.sessions));
+                    chartDiv.innerHTML = '<pre style="font-family: monospace; font-size: 0.75rem; line-height: 1.4;">' +
+                        hourlyResult.hourly.map(h => {
+                            const bar = '█'.repeat(Math.round((h.sessions / maxVal) * 30));
+                            return `${String(h.hour).padStart(2,'0')}:00  ${String(bar).padEnd(30)} ${h.sessions}`;
+                        }).join('\n') +
+                        '</pre>';
+                } else {
+                    chartDiv.innerHTML = 'No hourly data available';
+                }
+
+                // Transaction breakdown
+                if (result.today) {
+                    const t = result.today;
+                    const total = (t.coin_sessions || 0) + (t.voucher_sessions || 0);
+                    document.getElementById('transactionBreakdown').innerHTML = `
+                        <div style="display: grid; gap: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                <span>Coin Sessions</span>
+                                <span>${t.coin_sessions || 0} (${total > 0 ? Math.round((t.coin_sessions/total)*100) : 0}%)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                <span>Voucher Sessions</span>
+                                <span>${t.voucher_sessions || 0} (${total > 0 ? Math.round((t.voucher_sessions/total)*100) : 0}%)</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; font-weight: 600;">
+                                <span>Total Revenue</span>
+                                <span>₱${(t.revenue_php || 0).toFixed(2)}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        // ─── Logs ────────────────────────────────────────────────────
+        async function loadLogs() {
+            try {
+                const eventType = document.getElementById('logFilterType').value;
+                let url = '/logs?limit=200';
+                if (eventType) url += `&event_type=${eventType}`;
+
+                const response = await api(url);
+                const result = await response.json();
+
+                const tbody = document.getElementById('logsTableBody');
+                
+                if (result.logs && result.logs.length > 0) {
+                    tbody.innerHTML = result.logs.map(l => {
+                        let details = '-';
+                        try {
+                            const d = JSON.parse(l.details);
+                            details = Object.entries(d).map(([k,v]) => `${k}: ${v}`).join(', ');
+                        } catch(e) {
+                            details = l.details || '-';
+                        }
+                        
+                        return `
+                            <tr>
+                                <td>${formatDate(l.timestamp)}</td>
+                                <td><span class="badge badge-info">${l.event_type}</span></td>
+                                <td><code>${l.mac_address ? escapeHtml(l.mac_address) : '-'}</code></td>
+                                <td>${l.admin_user || '-'}</td>
+                                <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(details)}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No logs found</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error loading logs:', error);
+            }
+        }
+
+        function exportLogs(format) {
+            const rows = [];
+            document.querySelectorAll('#logsTableBody tr').forEach(tr => {
+                const cells = tr.querySelectorAll('td');
+                if (cells.length >= 5) {
+                    rows.push({
+                        timestamp: cells[0].textContent,
+                        event: cells[1].textContent,
+                        mac: cells[2].textContent,
+                        admin: cells[3].textContent,
+                        details: cells[4].textContent
+                    });
+                }
+            });
+
+            if (format === 'json') {
+                const blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `piso-logs-${new Date().toISOString().split('T')[0]}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } else {
+                const csv = [
+                    'Timestamp,Event,MAC,Admin,Details',
+                    ...rows.map(r => `"${r.timestamp}","${r.event}","${r.mac}","${r.admin}","${r.details.replace(/"/g,'""')}"`)
+                ].join('\n');
+                
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `piso-logs-${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        // ─── Modal Helpers ──────────────────────────────────────────
+        function showModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function hideModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function closeModalOnOverlay(event) {
+            if (event.target === event.currentTarget) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        // ─── Alert ──────────────────────────────────────────────────
+        function showAlert(message, type) {
+            const alert = document.getElementById('loginAlert');
+            alert.textContent = message;
+            alert.className = `alert alert-${type} active`;
+        }
+
+        function hideAlert() {
+            document.getElementById('loginAlert').classList.remove('active');
+        }
+
+        // ─── Utilities ──────────────────────────────────────────────
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            try {
+                const d = new Date(dateStr);
+                return d.toLocaleString();
+            } catch (e) {
+                return dateStr;
+            }
+        }
+
+        function renderPagination(containerId, total, limit, offset, callback) {
+            const container = document.getElementById(containerId);
+            const pages = Math.ceil(total / limit);
+            const currentPage = Math.floor(offset / limit) + 1;
+            
+            if (pages <= 1) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            
+            html += `<button class="page-btn" ${offset === 0 ? 'disabled' : ''} onclick="callback(0)">First</button>`;
+            html += `<button class="page-btn" ${offset === 0 ? 'disabled' : ''} onclick="callback(${Math.max(0, offset - limit)})">Prev</button>`;
+            
+            for (let i = Math.max(1, currentPage - 2); i <= Math.min(pages, currentPage + 2); i++) {
+                html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="callback(${(i-1) * limit})">${i}</button>`;
+            }
+            
+            html += `<button class="page-btn" ${offset + limit >= total ? 'disabled' : ''} onclick="callback(${offset + limit})">Next</button>`;
+            html += `<button class="page-btn" ${offset + limit >= total ? 'disabled' : ''} onclick="callback(${(pages-1) * limit})">Last</button>`;
+            
+            container.innerHTML = html;
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+            }
+        });
+    </script>
+</body>
+</html>
